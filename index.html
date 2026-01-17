@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>霜曦 · 人生手账兑换游戏</title>
+
+<style>
+:root{
+    --bg: linear-gradient(135deg,#fdfbfb,#ebedee);
+    --main: #ffd6e8;
+    --card: rgba(255,255,255,0.85);
+}
+
+body{
+    font-family:"Segoe UI","PingFang SC",sans-serif;
+    background: var(--bg);
+    margin:0;
+    padding:20px;
+    color:#444;
+    transition:background .6s;
+}
+
+h1{text-align:center;letter-spacing:2px;}
+
+.section{
+    background:var(--card);
+    border-radius:20px;
+    padding:20px;
+    margin:20px auto;
+    max-width:900px;
+    box-shadow:0 12px 30px rgba(0,0,0,.08);
+}
+
+h2{margin-top:0;font-size:18px;}
+
+input,textarea,select,button{
+    border-radius:14px;
+    border:1px solid #ddd;
+    padding:8px 10px;
+    font-size:14px;
+}
+
+textarea{width:100%;resize:vertical;}
+
+button{
+    background:var(--main);
+    border:none;
+    cursor:pointer;
+    transition:.2s;
+}
+button:hover{opacity:.85;}
+
+.card{
+    background:rgba(250,250,250,.95);
+    border-radius:16px;
+    padding:12px;
+    margin:10px 0;
+    position:relative;
+}
+
+.actions{
+    position:absolute;
+    top:10px;
+    right:10px;
+}
+.actions button{
+    background:#eee;
+    margin-left:4px;
+}
+
+.flex{display:flex;gap:10px;flex-wrap:wrap;}
+.small{font-size:12px;color:#777;}
+
+.score{
+    text-align:center;
+    font-size:22px;
+    font-weight:600;
+}
+
+.quote{
+    text-align:center;
+    font-style:italic;
+    color:#888;
+    margin-top:10px;
+}
+
+.badge{
+    display:inline-block;
+    padding:8px 14px;
+    background:rgba(255,220,235,.9);
+    border-radius:999px;
+    margin:6px;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📖 霜曦的小清新人生兑换游戏</h1>
+
+<div class="section">
+<div class="score">✨ 当前积分：<span id="score">0</span></div>
+<div class="quote" id="quote"></div>
+</div>
+
+<div class="section">
+<h2>🎨 样式自定义</h2>
+
+<select onchange="setBG(this.value)">
+<option value="linear-gradient(135deg,#fdfbfb,#ebedee)">🌸 雪白晨光</option>
+<option value="linear-gradient(135deg,#fce38a,#f38181)">🍑 桃粉黄昏</option>
+<option value="linear-gradient(135deg,#e0c3fc,#8ec5fc)">🌙 梦幻紫蓝</option>
+<option value="linear-gradient(135deg,#d4fc79,#96e6a1)">🌱 清新绿野</option>
+<option value="linear-gradient(135deg,#fbc2eb,#a6c1ee)">✨ 粉蓝幻想</option>
+</select>
+
+<input type="color" onchange="setMain(this.value)" title="主色调">
+<input type="range" min="0.6" max="1" step="0.05" value="0.85" onchange="setCard(this.value)">
+<span class="small">卡片透明度</span>
+</div>
+
+<div class="section">
+<h2>🌱 新手账 / 新成长</h2>
+
+<textarea id="journalText" placeholder="写下今天的成长、努力或温柔的一刻..."></textarea><br><br>
+
+<select id="journalMood">
+<option>🌸 温柔</option>
+<option>😴 疲惫</option>
+<option>✨ 闪光</option>
+<option>💭 低落</option>
+<option>🎯 专注</option>
+<option>💗 快乐</option>
+</select>
+
+<input type="number" id="journalScore" placeholder="获得积分">
+<button onclick="addJournal()">记录</button>
+
+<div id="journalList"></div>
+</div>
+
+<div class="section">
+<h2>🎁 奖励系统</h2>
+
+<div class="flex">
+<input id="rewardName" placeholder="奖励名称">
+<input type="number" id="rewardCost" placeholder="所需积分">
+<select id="rewardCategory">
+<option>付费App</option>
+<option>游戏</option>
+<option>可爱物品</option>
+<option>大奖励</option>
+<option>闲逛</option>
+<option>观看</option>
+<option>其他</option>
+</select>
+<button onclick="addReward()">添加奖励</button>
+</div>
+
+<div id="rewardList"></div>
+</div>
+
+<div class="section">
+<h2>🏅 成就徽章墙</h2>
+<div id="achievementList"></div>
+</div>
+
+<script>
+let score=Number(localStorage.score||0);
+let journals=JSON.parse(localStorage.journals||"[]");
+let rewards=JSON.parse(localStorage.rewards||"[]");
+let achievements=JSON.parse(localStorage.achievements||"[]");
+
+const quotes=[
+"你走得很慢，但你没有停下。",
+"成长不是用力，而是持续。",
+"今天的你，已经比昨天温柔。",
+"积分只是数字，改变是真实发生的。",
+"所有努力，都会在未来轻轻敲门。",
+"这是属于你的慢慢变好系统。"
+];
+
+function save(){
+localStorage.score=score;
+localStorage.journals=JSON.stringify(journals);
+localStorage.rewards=JSON.stringify(rewards);
+localStorage.achievements=JSON.stringify(achievements);
+}
+
+function setBG(v){document.documentElement.style.setProperty("--bg",v);localStorage.bg=v;}
+function setMain(v){document.documentElement.style.setProperty("--main",v);localStorage.main=v;}
+function setCard(v){document.documentElement.style.setProperty("--card",`rgba(255,255,255,${v})`);localStorage.card=v;}
+
+if(localStorage.bg)setBG(localStorage.bg);
+if(localStorage.main)setMain(localStorage.main);
+if(localStorage.card)setCard(localStorage.card);
+
+function render(){
+scoreSpan.innerText=score;
+quote.innerText=quotes[Math.floor(Math.random()*quotes.length)];
+
+journalList.innerHTML="";
+journals.forEach((j,i)=>{
+journalList.innerHTML+=`
+<div class="card">
+${j.mood} ${j.text}
+<div class="small">${j.time} ｜ +${j.s}</div>
+<div class="actions">
+<button onclick="editJournal(${i})">✏️</button>
+<button onclick="delJournal(${i})">🗑</button>
+</div>
+</div>`;
+});
+
+rewardList.innerHTML="";
+rewards.forEach((r,i)=>{
+rewardList.innerHTML+=`
+<div class="card">
+<b>${r.name}</b> <span class="small">(${r.cat})</span><br>
+需要 ${r.cost} 积分
+<div class="actions">
+<button onclick="exchange(${i})">兑换</button>
+<button onclick="delReward(${i})">🗑</button>
+</div>
+</div>`;
+});
+
+achievementList.innerHTML="";
+achievements.forEach(a=>{
+achievementList.innerHTML+=`<span class="badge">${a}</span>`;
+});
+}
+
+function addJournal(){
+if(!journalText.value)return;
+journals.push({
+text:journalText.value,
+mood:journalMood.value,
+s:+journalScore.value||0,
+time:new Date().toLocaleString()
+});
+score+=+journalScore.value||0;
+journalText.value="";
+journalScore.value="";
+checkAch();
+save();render();
+}
+
+function editJournal(i){
+let t=prompt("修改内容",journals[i].text);
+if(t!=null)journals[i].text=t;
+save();render();
+}
+
+function delJournal(i){
+score-=journals[i].s;
+journals.splice(i,1);
+save();render();
+}
+
+function addReward(){
+if(!rewardName.value)return;
+rewards.push({
+name:rewardName.value,
+cost:+rewardCost.value,
+cat:rewardCategory.value
+});
+rewardName.value="";
+rewardCost.value="";
+save();render();
+}
+
+function exchange(i){
+if(score<rewards[i].cost)return alert("积分不足，但你在路上。");
+if(!confirm("确定兑换？"))return;
+score-=rewards[i].cost;
+unlock("💗 第一次为自己兑换奖励");
+save();render();
+}
+
+function delReward(i){
+rewards.splice(i,1);
+save();render();
+}
+
+function unlock(n){
+if(achievements.includes(n))return;
+achievements.push(n);
+alert("🏅 成就解锁："+n);
+}
+
+function checkAch(){
+if(journals.length>=1)unlock("✨ 初次记录");
+if(journals.length>=5)unlock("🌱 连续成长者");
+if(score>=100)unlock("🔥 积分破百");
+}
+
+const scoreSpan=document.getElementById("score");
+render();
+</script>
+
+</body>
+</html>
